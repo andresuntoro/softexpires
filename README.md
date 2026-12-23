@@ -86,7 +86,7 @@ $trx = Transaction::withExpired()->get();
 $trx = Transaction::onlyExpired()->get();
 
 // To restore a soft expired model, you may call the reset method on a model instance. The restore method will set the model's expired_at column to null or your specified datetime:
-$trx = Transaction::find(1);
+$trx = Transaction::withExpired()->find(1);
 $trx->reset(); // Set to null
 $trx->reset(date('Y-m-d H:i:s')); // Set to your desired date time value
 

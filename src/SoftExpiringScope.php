@@ -96,9 +96,10 @@ class SoftExpiringScope implements Scope
         $builder->macro('withoutExpired', function (Builder $builder) {
             $model = $builder->getModel();
 
-            $builder->withoutGlobalScope($this)
-            ->where($model->getQualifiedExpiredAtColumn(), '>=', $builder->getModel()->freshTimestampString())
-            ->orWhereNull($model->getQualifiedExpiredAtColumn());
+            $builder->withoutGlobalScope($this)->where(function ($query) use ($model) {
+                $query->where($model->getQualifiedExpiredAtColumn(), '>=', $model->freshTimestampString())
+                    ->orWhereNull($model->getQualifiedExpiredAtColumn());
+            });
 
             return $builder;
         });

@@ -36,6 +36,19 @@ Trait SoftExpires
     }
 
     /**
+     * Reset the expiration of this model instance.
+     *
+     * @param  mixed  $value
+     * @return bool
+     */
+    public function reset($value = null)
+    {
+        $this->{$this->getExpiredAtColumn()} = $value;
+
+        return $this->save();
+    }
+
+    /**
      * Get the name of the "expired at" column.
      *
      * @return string
