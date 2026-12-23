@@ -17,14 +17,18 @@ class SoftExpiresTest extends TestCase
         Carbon::setTestNow(self::NOW);
 
         $db = new Capsule;
-        $db->addConnection(['driver' => 'sqlite', 'database' => ':memory:']);
+        $db->addConnection($this->connectionConfig());
         $db->setAsGlobal();
         $db->bootEloquent();
+
+        $db->schema()->dropIfExists('transactions');
+        $db->schema()->dropIfExists('custom_transactions');
 
         $db->schema()->create('transactions', function ($table) {
             $table->increments('id');
             $table->integer('user_id');
             $table->dateTime('expired_at')->nullable();
+            $table->softDeletes();
         });
         $db->schema()->create('custom_transactions', function ($table) {
             $table->increments('id');
@@ -43,6 +47,28 @@ class SoftExpiresTest extends TestCase
     protected function tearDown(): void
     {
         Carbon::setTestNow();
+    }
+
+    /**
+     * Uses in-memory SQLite unless TEST_DB_HOST is set. The tests drop and
+     * recreate their tables, so only point this at a disposable database.
+     */
+    private function connectionConfig()
+    {
+        if (! getenv('TEST_DB_HOST')) {
+            return ['driver' => 'sqlite', 'database' => ':memory:'];
+        }
+
+        return [
+            'driver' => 'mysql',
+            'host' => getenv('TEST_DB_HOST'),
+            'port' => getenv('TEST_DB_PORT') ?: 3306,
+            'database' => 'softexpires_test',
+            'username' => getenv('TEST_DB_USERNAME') ?: 'root',
+            'password' => getenv('TEST_DB_PASSWORD') ?: '',
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+        ];
     }
 
     private function ids($query)
@@ -120,6 +146,22 @@ class SoftExpiresTest extends TestCase
 
         $this->assertNull($this->expiredAt(1));
         $this->assertNull($this->expiredAt(2));
+        $this->assertSame(self::PAST, $this->expiredAt(4));
+    }
+
+    public function testWorksTogetherWithSoftDeletes()
+    {
+        SoftDeletingTransaction::find(2)->delete();
+
+        $this->assertSame([3, 5], $this->ids(SoftDeletingTransaction::query()));
+        $this->assertSame([3], $this->ids(SoftDeletingTransaction::where('user_id', 1)));
+        $this->assertSame([3, 5], $this->ids(SoftDeletingTransaction::withoutExpired()));
+        $this->assertSame([1, 3, 4, 5], $this->ids(SoftDeletingTransaction::withExpired()));
+        $this->assertSame([2, 3, 5], $this->ids(SoftDeletingTransaction::withTrashed()));
+
+        SoftDeletingTransaction::withExpired()->find(1)->reset();
+
+        $this->assertSame([1, 3, 5], $this->ids(SoftDeletingTransaction::query()));
         $this->assertSame(self::PAST, $this->expiredAt(4));
     }
 }
