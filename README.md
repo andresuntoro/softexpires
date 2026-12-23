@@ -1,6 +1,14 @@
 # SoftExpires
 A simple trait package for eloquent laravel/lumen which is useful for handling expired data automatically.
 
+## Requirements
+
+| Package | Supported versions |
+|---------|--------------------|
+| PHP     | 7.2.5 or later     |
+| Laravel | 6 - 13             |
+| Lumen   | 6 - 11             |
+
 ## Installation
 
 Require this package, with [Composer](https://getcomposer.org/), in the root directory of your project. **Composer 2 is a must!**.

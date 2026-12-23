@@ -15,7 +15,6 @@ Trait SoftExpires
      */
     public static function bootSoftExpires()
     {
-    	$static = new static;
         static::addGlobalScope(new SoftExpiringScope);
     }
 
