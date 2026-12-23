@@ -1,0 +1,45 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    name: PHP ${{ matrix.php }} / Laravel ${{ matrix.laravel }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        laravel: ['6.0', '7.0', '8.0']
+        php: ['7.4', '8.0']
+        include:
+          - { laravel: '6.0', php: '7.2' }
+          - { laravel: '7.0', php: '7.2' }
+          - { laravel: '8.0', php: '8.1' }
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, pdo_sqlite
+          coverage: none
+
+      - name: Validate composer.json
+        run: composer validate
+
+      # Laravel 6-8 need Carbon 2, which Composer blocks because of security advisories.
+      - name: Install dependencies
+        env:
+          COMPOSER_NO_SECURITY_BLOCKING: '1'
+        run: composer update --with "illuminate/database:^${{ matrix.laravel }}" --prefer-dist --no-interaction --no-progress
+
+      - name: Run tests
+        run: vendor/bin/phpunit

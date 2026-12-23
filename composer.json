@@ -6,6 +6,9 @@
         "php": "^7.2.5 || ^8.0",
         "illuminate/database": "^6.0 || ^7.0 || ^8.0"
     },
+    "require-dev": {
+        "phpunit/phpunit": "^8.5 || ^9.6"
+    },
     "keywords": ["laravel", "lumen", "database", "sql", "softexpires", "expires"],
     "license": "MIT",
     "autoload": {
@@ -13,7 +16,13 @@
             "AndreSuntoro\\Database\\Eloquent\\": "src/" 
         } 
     },
+    "autoload-dev": {
+        "psr-4": {
+            "AndreSuntoro\\Database\\Eloquent\\Tests\\": "tests/"
+        }
+    },
     "minimum-stability": "dev",
+    "prefer-stable": true,
     "authors": [
         {
             "name": "Andre Suntoro",
